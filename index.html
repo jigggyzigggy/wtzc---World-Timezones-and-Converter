@@ -1,0 +1,455 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.header{padding:1.25rem 1.5rem 1rem;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.header h2{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.tabs{display:flex;gap:0}
+.main-tab{padding:7px 18px;font-size:13px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:transparent;color:var(--color-text-secondary);transition:all 0.15s}
+.main-tab:first-child{border-radius:var(--border-radius-md) 0 0 var(--border-radius-md)}
+.main-tab:last-child{border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;border-left:none}
+.main-tab.active{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.panel{display:none}
+.panel.active{display:block}
+
+.live-bar{padding:0.6rem 1.5rem;background:var(--color-background-secondary);font-size:12px;color:var(--color-text-secondary);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;flex-shrink:0}
+.controls{padding:1rem 1.5rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:0.5px solid var(--color-border-tertiary)}
+.search-box{flex:1;min-width:180px}
+.search-box input{width:100%}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ftab{padding:5px 11px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;cursor:pointer;background:transparent;color:var(--color-text-secondary);transition:all 0.15s}
+.ftab.active,.ftab:hover{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:1.25rem 1.5rem}
+.clock-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:0.9rem 1.1rem;cursor:pointer;transition:border-color 0.15s}
+.clock-card:hover{border-color:var(--color-border-primary)}
+.clock-card.selected{border-color:#185fa5;border-width:1.5px}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.rbadge{font-size:11px;font-weight:500;padding:3px 8px;border-radius:10px}
+.cbadge{font-size:11px;padding:3px 8px;border-radius:10px;background:var(--color-background-secondary);color:var(--color-text-secondary);font-family:var(--font-mono)}
+.tz-time{font-size:24px;font-weight:500;color:var(--color-text-primary);letter-spacing:-0.5px;margin-bottom:1px}
+.tz-date{font-size:11px;color:var(--color-text-secondary);margin-bottom:7px}
+.tz-name{font-size:13px;color:var(--color-text-primary);margin-bottom:1px}
+.tz-city{font-size:11px;color:var(--color-text-secondary);margin-bottom:5px}
+.offset-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.offset{font-size:11px;color:var(--color-text-tertiary)}
+.dst-tag{font-size:10px;padding:2px 6px;border-radius:8px;background:#fef9c3;color:#854f0b}
+.your-tag{font-size:10px;padding:2px 6px;border-radius:8px;background:#faece7;color:#993c1d}
+.detail-panel{margin:0 1.5rem 1rem;padding:1.1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);display:none}
+.detail-panel.visible{display:block}
+.dp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem}
+.dp-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.dp-close{font-size:17px;cursor:pointer;color:var(--color-text-secondary);line-height:1}
+.dp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.dp-item label{font-size:11px;color:var(--color-text-secondary);display:block;margin-bottom:2px}
+.dp-item span{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.dp-codes{margin-top:0.9rem;padding-top:0.9rem;border-top:0.5px solid var(--color-border-tertiary)}
+.dp-codes label{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;display:block}
+.codes-wrap{display:flex;gap:6px;flex-wrap:wrap}
+.code-chip{font-size:12px;padding:3px 9px;border-radius:8px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);color:var(--color-text-primary);font-family:var(--font-mono)}
+.empty{padding:2rem 1.5rem;text-align:center;color:var(--color-text-secondary);font-size:14px}
+
+.conv-wrap{padding:1.25rem 1.5rem}
+.conv-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+.conv-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:1rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.form-group label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:5px}
+.form-group input,.form-group select{width:100%;font-size:14px}
+.convert-btn{width:100%;margin-top:4px;padding:10px;font-size:14px;font-weight:500;cursor:pointer;border-radius:var(--border-radius-md);background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);color:var(--color-text-primary);transition:all 0.15s}
+.convert-btn:hover{background:var(--color-background-tertiary)}
+.result-area{margin-top:1.25rem;display:none}
+.result-area.visible{display:block}
+.result-main{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1.1rem;margin-bottom:10px}
+.result-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.result-time{font-size:28px;font-weight:500;color:var(--color-text-primary);letter-spacing:-0.5px;margin-bottom:2px}
+.result-detail{font-size:13px;color:var(--color-text-secondary)}
+.result-arrow{text-align:center;font-size:13px;color:var(--color-text-tertiary);margin:8px 0}
+.multi-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
+.mini-result{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.75rem 1rem}
+.mini-result .mr-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
+.mini-result .mr-time{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.mini-result .mr-info{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.day-diff{font-size:11px;padding:2px 7px;border-radius:8px;background:#e1f5ee;color:#0f6e56;margin-left:6px}
+.day-diff.prev{background:#faece7;color:#993c1d}
+.section-label{font-size:12px;color:var(--color-text-secondary);margin:1rem 0 8px;font-weight:500}
+.swap-btn{width:100%;margin-top:8px;font-size:12px;color:var(--color-text-secondary);background:transparent;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px;cursor:pointer}
+.swap-btn:hover{background:var(--color-background-secondary)}
+.quick-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.qchip{font-size:12px;padding:4px 10px;border-radius:10px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:transparent;color:var(--color-text-secondary)}
+.qchip:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+</style>
+
+<div class="header">
+  <h2>World clock</h2>
+  <div class="tabs">
+    <button class="main-tab active" onclick="switchTab('clock',this)">Live clocks</button>
+    <button class="main-tab" onclick="switchTab('converter',this)">Time converter</button>
+  </div>
+</div>
+
+<div id="panel-clock" class="panel active">
+  <div class="live-bar">
+    <span class="live-dot"></span>
+    <span id="utc-now">UTC loading...</span>
+    &nbsp;·&nbsp; Your time: <span id="local-now" style="font-weight:500;color:var(--color-text-primary)"></span>
+  </div>
+  <div class="controls">
+    <div class="search-box"><input type="text" id="search" placeholder="Search city, zone or code..." oninput="filterCards()"></div>
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="setRegion('all',this)">All</button>
+      <button class="ftab" onclick="setRegion('americas',this)">Americas</button>
+      <button class="ftab" onclick="setRegion('europe',this)">Europe</button>
+      <button class="ftab" onclick="setRegion('africa',this)">Africa</button>
+      <button class="ftab" onclick="setRegion('middle-east',this)">Middle East</button>
+      <button class="ftab" onclick="setRegion('asia',this)">Asia</button>
+      <button class="ftab" onclick="setRegion('oceania',this)">Oceania</button>
+    </div>
+  </div>
+  <div class="detail-panel" id="detail-panel">
+    <div class="dp-header">
+      <span class="dp-title" id="dp-title"></span>
+      <span class="dp-close" onclick="closeDetail()">x</span>
+    </div>
+    <div class="dp-grid" id="dp-grid"></div>
+    <div class="dp-codes" id="dp-codes"></div>
+  </div>
+  <div class="grid" id="card-grid"></div>
+  <div class="empty" id="empty-msg" style="display:none">No time zones match your search.</div>
+</div>
+
+<div id="panel-converter" class="panel">
+  <div class="conv-wrap">
+    <div class="conv-card">
+      <div class="conv-title">Convert event time across time zones</div>
+      <div class="section-label">Quick fill</div>
+      <div class="quick-chips">
+        <button class="qchip" onclick="quickFill('now')">Now</button>
+        <button class="qchip" onclick="quickFill('9am')">9:00 AM today</button>
+        <button class="qchip" onclick="quickFill('12pm')">12:00 PM today</button>
+        <button class="qchip" onclick="quickFill('3pm')">3:00 PM today</button>
+        <button class="qchip" onclick="quickFill('6pm')">6:00 PM today</button>
+      </div>
+      <div class="form-row three">
+        <div class="form-group">
+          <label>Event date</label>
+          <input type="date" id="ev-date">
+        </div>
+        <div class="form-group">
+          <label>Event time</label>
+          <input type="time" id="ev-time">
+        </div>
+        <div class="form-group">
+          <label>Event name (optional)</label>
+          <input type="text" id="ev-name" placeholder="e.g. Team meeting">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>From time zone</label>
+          <select id="from-tz"></select>
+        </div>
+        <div class="form-group">
+          <label>Primary target zone</label>
+          <select id="to-tz"></select>
+        </div>
+      </div>
+      <button class="swap-btn" onclick="swapZones()">Swap zones</button>
+      <div style="margin-top:10px">
+        <div class="form-group">
+          <label>Also show in (pick multiple)</label>
+          <div class="quick-chips" id="also-chips" style="margin-bottom:0;margin-top:6px"></div>
+        </div>
+      </div>
+      <button class="convert-btn" onclick="convert()" style="margin-top:14px">Convert time</button>
+      <div class="result-area" id="result-area">
+        <div class="result-arrow" id="result-arrow"></div>
+        <div class="result-main" id="result-from"></div>
+        <div style="text-align:center;font-size:18px;color:var(--color-text-tertiary);margin:4px 0">↓</div>
+        <div class="result-main" id="result-to"></div>
+        <div id="also-results"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ZONES=[
+  {id:'utc-12',name:'Baker Island Time',city:'Baker Island',code:'BIT',codes:['BIT'],offset:-12,region:'oceania',badge:'Oceania'},
+  {id:'utc-11',name:'Samoa Standard Time',city:'Apia, Samoa',code:'SST',codes:['SST'],offset:-11,region:'oceania',badge:'Oceania'},
+  {id:'utc-10',name:'Hawaii-Aleutian Standard Time',city:'Honolulu, Hawaii',code:'HST',codes:['HST'],offset:-10,region:'americas',badge:'Americas'},
+  {id:'utc-9',name:'Alaska Standard Time',city:'Anchorage',code:'AKST',codes:['AKST','AKDT'],offset:-9,dst:{code:'AKDT',offset:-8},region:'americas',badge:'Americas'},
+  {id:'utc-8',name:'Pacific Standard Time',city:'Los Angeles, Vancouver',code:'PST',codes:['PST','PDT'],offset:-8,dst:{code:'PDT',offset:-7},region:'americas',badge:'Americas'},
+  {id:'utc-7',name:'Mountain Standard Time',city:'Denver, Phoenix',code:'MST',codes:['MST','MDT'],offset:-7,dst:{code:'MDT',offset:-6},region:'americas',badge:'Americas'},
+  {id:'utc-6',name:'Central Standard Time',city:'Chicago, Mexico City',code:'CST',codes:['CST','CDT'],offset:-6,dst:{code:'CDT',offset:-5},region:'americas',badge:'Americas'},
+  {id:'utc-5',name:'Eastern Standard Time',city:'New York, Toronto',code:'EST',codes:['EST','EDT'],offset:-5,dst:{code:'EDT',offset:-4},region:'americas',badge:'Americas'},
+  {id:'utc-4',name:'Atlantic Standard Time',city:'Halifax, Caracas',code:'AST',codes:['AST'],offset:-4,region:'americas',badge:'Americas'},
+  {id:'utc-3',name:'Argentina / Brasilia Time',city:'Buenos Aires, Sao Paulo',code:'ART/BRT',codes:['ART','BRT'],offset:-3,region:'americas',badge:'Americas'},
+  {id:'utc-2',name:'South Georgia Time',city:'South Georgia Island',code:'SGT',codes:['SGT'],offset:-2,region:'americas',badge:'Americas'},
+  {id:'utc-1',name:'Azores Time',city:'Ponta Delgada',code:'AZOT',codes:['AZOT'],offset:-1,region:'europe',badge:'Europe'},
+  {id:'utc0',name:'Greenwich Mean Time',city:'London (winter), Lisbon',code:'GMT',codes:['GMT','UTC','WET'],offset:0,dst:{code:'BST',offset:1},region:'europe',badge:'Europe'},
+  {id:'utc1',name:'West Africa Time',city:'Lagos, Abuja, Accra',code:'WAT',codes:['WAT'],offset:1,region:'africa',badge:'Africa',highlight:true},
+  {id:'utc1b',name:'Central European Time',city:'Paris, Berlin, Rome',code:'CET',codes:['CET','CEST'],offset:1,dst:{code:'CEST',offset:2},region:'europe',badge:'Europe'},
+  {id:'utc2',name:'Central Africa Time',city:'Harare, Lusaka',code:'CAT',codes:['CAT'],offset:2,region:'africa',badge:'Africa'},
+  {id:'utc2b',name:'Eastern European Time',city:'Athens, Helsinki, Cairo',code:'EET',codes:['EET','EEST'],offset:2,dst:{code:'EEST',offset:3},region:'europe',badge:'Europe'},
+  {id:'utc2c',name:'South Africa Standard Time',city:'Johannesburg, Cape Town',code:'SAST',codes:['SAST'],offset:2,region:'africa',badge:'Africa'},
+  {id:'utc3',name:'East Africa Time',city:'Nairobi, Addis Ababa',code:'EAT',codes:['EAT'],offset:3,region:'africa',badge:'Africa'},
+  {id:'utc3b',name:'Moscow Time',city:'Moscow, Ankara',code:'MSK',codes:['MSK'],offset:3,region:'europe',badge:'Europe'},
+  {id:'utc330',name:'Iran Standard Time',city:'Tehran',code:'IRST',codes:['IRST'],offset:3.5,region:'middle-east',badge:'Middle East'},
+  {id:'utc4',name:'Gulf Standard Time',city:'Dubai, Abu Dhabi',code:'GST',codes:['GST'],offset:4,region:'middle-east',badge:'Middle East'},
+  {id:'utc3c',name:'Arabia Standard Time',city:'Riyadh, Kuwait',code:'AST',codes:['AST'],offset:3,region:'middle-east',badge:'Middle East'},
+  {id:'utc5',name:'Pakistan Standard Time',city:'Karachi, Islamabad',code:'PKT',codes:['PKT'],offset:5,region:'asia',badge:'Asia'},
+  {id:'utc530',name:'India Standard Time',city:'Mumbai, Delhi, Bangalore',code:'IST',codes:['IST'],offset:5.5,region:'asia',badge:'Asia'},
+  {id:'utc545',name:'Nepal Standard Time',city:'Kathmandu',code:'NPT',codes:['NPT'],offset:5.75,region:'asia',badge:'Asia'},
+  {id:'utc6',name:'Bangladesh Standard Time',city:'Dhaka',code:'BST',codes:['BST'],offset:6,region:'asia',badge:'Asia'},
+  {id:'utc7',name:'Indochina Time',city:'Bangkok, Hanoi, Jakarta',code:'ICT',codes:['ICT','WIB'],offset:7,region:'asia',badge:'Asia'},
+  {id:'utc8',name:'China Standard Time',city:'Beijing, Shanghai, Singapore',code:'CST',codes:['CST','SGT','HKT'],offset:8,region:'asia',badge:'Asia'},
+  {id:'utc9',name:'Japan / Korea Standard Time',city:'Tokyo, Seoul',code:'JST',codes:['JST','KST'],offset:9,region:'asia',badge:'Asia'},
+  {id:'utc930',name:'Australian Central Standard Time',city:'Adelaide, Darwin',code:'ACST',codes:['ACST','ACDT'],offset:9.5,dst:{code:'ACDT',offset:10.5},region:'oceania',badge:'Oceania'},
+  {id:'utc10',name:'Australian Eastern Standard Time',city:'Sydney, Melbourne',code:'AEST',codes:['AEST','AEDT'],offset:10,dst:{code:'AEDT',offset:11},region:'oceania',badge:'Oceania'},
+  {id:'utc11',name:'Solomon Islands Time',city:'Honiara',code:'SBT',codes:['SBT'],offset:11,region:'oceania',badge:'Oceania'},
+  {id:'utc12',name:'New Zealand Standard Time',city:'Auckland, Wellington',code:'NZST',codes:['NZST','NZDT'],offset:12,dst:{code:'NZDT',offset:13},region:'oceania',badge:'Oceania'},
+  {id:'utc13',name:'Tonga Time',city:"Nuku'alofa",code:'TOT',codes:['TOT'],offset:13,region:'oceania',badge:'Oceania'},
+  {id:'utc14',name:'Line Islands Time',city:'Kiritimati',code:'LINT',codes:['LINT'],offset:14,region:'oceania',badge:'Oceania'},
+];
+
+const BADGE_COLORS={
+  'Americas':{bg:'#e1f5ee',color:'#0f6e56'},
+  'Europe':{bg:'#eeedfe',color:'#3c3489'},
+  'Africa':{bg:'#faece7',color:'#993c1d'},
+  'Middle East':{bg:'#fbeaf0',color:'#72243e'},
+  'Asia':{bg:'#e6f1fb',color:'#0c447c'},
+  'Oceania':{bg:'#faeeda',color:'#633806'},
+};
+
+let activeRegion='all', selectedId=null;
+let alsoSelected=new Set();
+
+function offsetLabel(o){
+  const h=Math.floor(Math.abs(o)),m=Math.round((Math.abs(o)-h)*60);
+  return `UTC${o>=0?'+':'-'}${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+function getZoneTime(zone){
+  const now=new Date();
+  const utcMs=now.getTime()+now.getTimezoneOffset()*60000;
+  return new Date(utcMs+zone.offset*3600000);
+}
+function fmt(d){return d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}
+function fmtShort(d){return d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true})}
+function fmtDate(d){return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+function fmtFull(d){return d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+
+function buildGrid(){
+  const search=document.getElementById('search').value.toLowerCase();
+  const grid=document.getElementById('card-grid');
+  const empty=document.getElementById('empty-msg');
+  const filtered=ZONES.filter(z=>{
+    if(activeRegion!=='all'&&z.region!==activeRegion)return false;
+    if(search){
+      const h=(z.name+z.city+z.code+z.codes.join(' ')+z.badge+offsetLabel(z.offset)).toLowerCase();
+      if(!h.includes(search))return false;
+    }
+    return true;
+  });
+  if(!filtered.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=filtered.map(z=>{
+    const t=getZoneTime(z);
+    const bc=BADGE_COLORS[z.badge]||{bg:'#f1efe8',color:'#5f5e5a'};
+    const sel=selectedId===z.id?' selected':'';
+    const hi=z.highlight?';border-color:#d85a30;border-width:1.5px':'';
+    return `<div class="clock-card${sel}" id="card-${z.id}" onclick="selectCard('${z.id}')" style="${hi}">
+      <div class="card-top">
+        <span class="rbadge" style="background:${bc.bg};color:${bc.color}">${z.badge}</span>
+        <span class="cbadge">${z.code}</span>
+      </div>
+      <div class="tz-time" id="t-${z.id}">${fmt(t)}</div>
+      <div class="tz-date" id="d-${z.id}">${fmtDate(t)}</div>
+      <div class="tz-name">${z.name}</div>
+      <div class="tz-city">${z.city}</div>
+      <div class="offset-row">
+        <span class="offset">${offsetLabel(z.offset)}</span>
+        ${z.dst?`<span class="dst-tag">DST</span>`:''}
+        ${z.highlight?`<span class="your-tag">Your zone</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateTimes(){
+  ZONES.forEach(z=>{
+    const tel=document.getElementById('t-'+z.id);
+    const del=document.getElementById('d-'+z.id);
+    if(tel){const t=getZoneTime(z);tel.textContent=fmt(t);del.textContent=fmtDate(t);}
+  });
+  const now=new Date();
+  const utcMs=now.getTime()+now.getTimezoneOffset()*60000;
+  document.getElementById('utc-now').textContent='UTC: '+fmt(new Date(utcMs));
+  document.getElementById('local-now').textContent=fmt(now);
+}
+
+function selectCard(id){
+  if(selectedId===id){closeDetail();return;}
+  selectedId=id;
+  const z=ZONES.find(x=>x.id===id);
+  document.querySelectorAll('.clock-card').forEach(c=>c.classList.remove('selected'));
+  const card=document.getElementById('card-'+id);
+  if(card)card.classList.add('selected');
+  document.getElementById('dp-title').textContent=z.name;
+  document.getElementById('dp-grid').innerHTML=`
+    <div class="dp-item"><label>UTC offset</label><span>${offsetLabel(z.offset)}</span></div>
+    <div class="dp-item"><label>Region</label><span>${z.badge}</span></div>
+    <div class="dp-item"><label>Code</label><span style="font-family:var(--font-mono)">${z.code}</span></div>
+    <div class="dp-item"><label>Cities</label><span>${z.city}</span></div>
+    ${z.dst?`<div class="dp-item"><label>DST code</label><span style="font-family:var(--font-mono)">${z.dst.code} (${offsetLabel(z.dst.offset)})</span></div>`:'<div class="dp-item"><label>DST</label><span>None</span></div>'}
+  `;
+  document.getElementById('dp-codes').innerHTML=`
+    <label>All abbreviations</label>
+    <div class="codes-wrap">${z.codes.map(c=>`<span class="code-chip">${c}</span>`).join('')}</div>
+  `;
+  document.getElementById('detail-panel').classList.add('visible');
+  document.getElementById('detail-panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeDetail(){
+  selectedId=null;
+  document.getElementById('detail-panel').classList.remove('visible');
+  document.querySelectorAll('.clock-card').forEach(c=>c.classList.remove('selected'));
+}
+
+function setRegion(r,el){
+  activeRegion=r;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  closeDetail();buildGrid();
+}
+function filterCards(){closeDetail();buildGrid();}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.main-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+function populateSelects(){
+  const from=document.getElementById('from-tz');
+  const to=document.getElementById('to-tz');
+  const opts=ZONES.map(z=>`<option value="${z.id}">${z.code} — ${z.name} (${offsetLabel(z.offset)})</option>`).join('');
+  from.innerHTML=opts;
+  to.innerHTML=opts;
+  from.value='utc1';
+  to.value='utc-5';
+  buildAlsoChips();
+}
+
+function buildAlsoChips(){
+  const wrap=document.getElementById('also-chips');
+  const fromV=document.getElementById('from-tz').value;
+  const toV=document.getElementById('to-tz').value;
+  const popular=['utc0','utc1b','utc3b','utc530','utc8','utc9','utc-8','utc-5','utc4','utc2c'];
+  wrap.innerHTML=popular.filter(id=>id!==fromV&&id!==toV).map(id=>{
+    const z=ZONES.find(x=>x.id===id);
+    if(!z)return '';
+    const on=alsoSelected.has(id);
+    return `<button class="qchip${on?' active':''}" onclick="toggleAlso('${id}',this)" style="${on?'background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary)':''}">${z.code}</button>`;
+  }).join('');
+}
+
+function toggleAlso(id,el){
+  if(alsoSelected.has(id)){alsoSelected.delete(id);el.classList.remove('active');el.style.background='';el.style.color='';el.style.borderColor='';}
+  else{alsoSelected.add(id);el.classList.add('active');el.style.background='var(--color-background-secondary)';el.style.color='var(--color-text-primary)';el.style.borderColor='var(--color-border-primary)';}
+}
+
+function swapZones(){
+  const f=document.getElementById('from-tz');
+  const t=document.getElementById('to-tz');
+  const tmp=f.value;f.value=t.value;t.value=tmp;
+  buildAlsoChips();
+}
+
+function quickFill(type){
+  const now=new Date();
+  const dateStr=now.toISOString().split('T')[0];
+  document.getElementById('ev-date').value=dateStr;
+  if(type==='now'){
+    document.getElementById('ev-time').value=now.toTimeString().slice(0,5);
+  } else {
+    const map={'9am':'09:00','12pm':'12:00','3pm':'15:00','6pm':'18:00'};
+    document.getElementById('ev-time').value=map[type];
+  }
+}
+
+function convert(){
+  const dateVal=document.getElementById('ev-date').value;
+  const timeVal=document.getElementById('ev-time').value;
+  const evName=document.getElementById('ev-name').value||'Event';
+  const fromId=document.getElementById('from-tz').value;
+  const toId=document.getElementById('to-tz').value;
+  if(!dateVal||!timeVal){alert('Please enter a date and time.');return;}
+  const fromZ=ZONES.find(z=>z.id===fromId);
+  const toZ=ZONES.find(z=>z.id===toId);
+  const [y,mo,d]=dateVal.split('-').map(Number);
+  const [h,m]=timeVal.split(':').map(Number);
+  const fromOffsetMs=fromZ.offset*3600000;
+  const utcMs=Date.UTC(y,mo-1,d,h,m,0)-fromOffsetMs;
+  const toOffsetMs=toZ.offset*3600000;
+  const toMs=utcMs+toOffsetMs;
+  const fromDate=new Date(Date.UTC(y,mo-1,d,h,m,0));
+  const toDate=new Date(toMs);
+  const fromDay=new Date(Date.UTC(y,mo-1,d));
+  const toDay=new Date(toMs);
+  toDay.setUTCHours(0,0,0,0);
+  const dayDiff=Math.round((toDay-fromDay)/(86400000));
+
+  function dayTag(diff){
+    if(diff===0)return '';
+    if(diff===1)return `<span class="day-diff">+1 day</span>`;
+    if(diff===-1)return `<span class="day-diff prev">-1 day</span>`;
+    if(diff>0)return `<span class="day-diff">+${diff} days</span>`;
+    return `<span class="day-diff prev">${diff} days</span>`;
+  }
+
+  document.getElementById('result-arrow').innerHTML=`<strong style="color:var(--color-text-primary)">${evName}</strong> — converting from ${fromZ.code} to ${toZ.code}`;
+  document.getElementById('result-from').innerHTML=`
+    <div class="result-label">${fromZ.name} (${offsetLabel(fromZ.offset)})</div>
+    <div class="result-time">${fmtShort(fromDate)}</div>
+    <div class="result-detail">${fmtFull(fromDate)} · ${fromZ.city}</div>`;
+  document.getElementById('result-to').innerHTML=`
+    <div class="result-label">${toZ.name} (${offsetLabel(toZ.offset)}) ${dayTag(dayDiff)}</div>
+    <div class="result-time" style="color:#185fa5">${fmtShort(toDate)}</div>
+    <div class="result-detail">${fmtFull(toDate)} · ${toZ.city}</div>`;
+
+  let alsoHtml='';
+  if(alsoSelected.size>0){
+    alsoHtml='<div class="section-label" style="margin-top:14px">Also in other zones</div><div class="multi-results">';
+    alsoSelected.forEach(id=>{
+      const az=ZONES.find(z=>z.id===id);
+      if(!az)return;
+      const ams=utcMs+az.offset*3600000;
+      const ad=new Date(ams);
+      const aDay=new Date(ams);aDay.setUTCHours(0,0,0,0);
+      const aDiff=Math.round((aDay-fromDay)/86400000);
+      alsoHtml+=`<div class="mini-result">
+        <div class="mr-label">${az.code} · ${az.badge} ${dayTag(aDiff)}</div>
+        <div class="mr-time">${fmtShort(ad)}</div>
+        <div class="mr-info">${az.city}</div>
+      </div>`;
+    });
+    alsoHtml+='</div>';
+  }
+  document.getElementById('also-results').innerHTML=alsoHtml;
+  document.getElementById('result-area').classList.add('visible');
+  document.getElementById('result-area').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+document.getElementById('from-tz').addEventListener('change',buildAlsoChips);
+document.getElementById('to-tz').addEventListener('change',buildAlsoChips);
+
+const now=new Date();
+document.getElementById('ev-date').value=now.toISOString().split('T')[0];
+document.getElementById('ev-time').value=now.toTimeString().slice(0,5);
+
+populateSelects();
+buildGrid();
+updateTimes();
+setInterval(updateTimes,1000);
+</script>
